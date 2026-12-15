@@ -1,14 +1,16 @@
-from django.shortcuts import render, redirect
-from django.utils import timezone
-from django.db.models import Sum, Count
-from django.core.exceptions import ValidationError
-from .models import Category, Product
-from sales.models import Sale, SaleDetail
-
 import calendar
 import json
+from .models import Category, Product, Wallet, WalletTransaction
 from datetime import datetime, date
+from decimal import Decimal, InvalidOperation
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Sum, Q, F
 from django.db.models.functions import TruncDate
+from django.utils import timezone
+from django.shortcuts import render, redirect
+from sales.models import Sale, SaleDetail
 
 # Create your views here.
 def home(request):
@@ -273,3 +275,92 @@ def product(request):
         'products': products,
         'categories': categories
     })
+
+def wallet(request):
+    wallet = Wallet.objects.get(pk=1)
+
+    transactions = WalletTransaction.objects.filter(
+        wallet=wallet
+    ).order_by('-date', '-id')
+
+    totals = transactions.aggregate(
+        income=Sum('amount', filter=Q(transaction_type='income')),
+        expense=Sum('amount', filter=Q(transaction_type='expense'))
+    )
+
+    context = {
+        'wallet': wallet,
+        'total_income': totals['income'] or 0,
+        'total_expense': totals['expense'] or 0,
+        'transactions': transactions,
+    }
+
+    return render(request, 'wallet.html', context)
+
+def wallet_income(request):
+    if request.method != 'POST':
+        return redirect('wallet')
+
+    try:
+        amount = Decimal(request.POST.get('amount', ''))
+        description = request.POST.get('description', '').strip()
+
+        if not amount.is_finite() or amount <= 0 or amount.as_tuple().exponent < -2:
+            raise ValueError
+
+        if not description:
+            raise ValueError
+
+        with transaction.atomic():
+            Wallet.objects.filter(pk=1).update(
+                total=F('total') + amount,
+                updated_at=timezone.now()
+            )
+
+            WalletTransaction.objects.create(
+                wallet_id=1,
+                transaction_type=WalletTransaction.INCOME,
+                amount=amount,
+                description=description
+            )
+
+        messages.success(request, 'Ingreso registrado correctamente.')
+
+    except (ValueError, InvalidOperation):
+        messages.error(request, 'Verifica el monto y la observación.')
+
+    return redirect('wallet')
+
+def wallet_expense(request):
+    if request.method != 'POST':
+        return redirect('wallet')
+
+    try:
+        amount = Decimal(request.POST.get('amount', ''))
+        description = request.POST.get('description', '').strip()
+
+        if not amount.is_finite() or amount <= 0 or amount.as_tuple().exponent < -2:
+            raise ValueError
+
+        if not description:
+            raise ValueError
+
+        with transaction.atomic():
+            Wallet.objects.filter(pk=1).update(
+                total=F('total') - amount,
+                updated_at=timezone.now()
+            )
+
+            WalletTransaction.objects.create(
+                wallet_id=1,
+                transaction_type=WalletTransaction.EXPENSE,
+                amount=amount,
+                description=description
+            )
+
+        messages.success(request, 'Egreso registrado correctamente.')
+
+    except (ValueError, InvalidOperation):
+        messages.error(request, 'Verifica el monto y la observación.')
+
+    return redirect('wallet')

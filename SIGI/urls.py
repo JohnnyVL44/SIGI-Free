@@ -31,4 +31,7 @@ urlpatterns = [
     path('sales/<int:sale_id>/detail/', sales_views.get_sale_detail, name='sale_detail'),
     path('sales/<int:sale_id>/cancel/', sales_views.cancel_sale, name='cancel_sale'),
     path('about/', sales_views.about, name='about'),
+    path('wallet/', products_views.wallet, name='wallet'),
+    path('wallet/income/', products_views.wallet_income, name='wallet_income'),
+    path('wallet/expense/', products_views.wallet_expense, name='wallet_expense'),
 ]

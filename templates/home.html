@@ -13,16 +13,16 @@
     <!-- KPI -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 
-        <div class="bg-base-100 border border-base-300 rounded-xl shadow-sm p-5">
-            <p class="text-sm text-base-content/60 mb-2">Ventas del mes</p>
-            <h2 class="text-2xl font-bold">
+        <div class="bg-green-50/50 border border-green-200/70 rounded-xl shadow-sm p-5">
+            <p class="text-sm text-green-700/80 mb-2">Ventas del mes</p>
+            <h2 class="text-2xl font-bold text-green-800">
                 $ {{ monthly_sales|floatformat:2 }}
             </h2>
         </div>
 
-        <div class="bg-base-100 border border-base-300 rounded-xl shadow-sm p-5">
-            <p class="text-sm text-base-content/60 mb-2">Ventas hoy</p>
-            <h2 class="text-2xl font-bold">
+        <div class="bg-green-50/50 border border-green-200/70 rounded-xl shadow-sm p-5">
+            <p class="text-sm text-green-700/80 mb-2">Ventas hoy</p>
+            <h2 class="text-2xl font-bold text-green-800">
                 $ {{ today_sales|floatformat:2 }}
             </h2>
         </div>

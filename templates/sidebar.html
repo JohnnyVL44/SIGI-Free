@@ -19,6 +19,17 @@
                     Inicio
                 </a>
             </li>
+            <li class="py-1">
+                <a  href="{% url 'wallet' %}"
+                    class="
+                    w-full px-4 py-2 rounded-lg transition
+                    {% if 'wallet' in request.path %}
+                    bg-black text-white
+                    {% endif %}">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>Wallet</span>
+                </a>
+            </li>    
         <li>
             <details
                 id="inventory-menu"
@@ -60,6 +71,7 @@
                     <i data-lucide="circle-dollar-sign" class="w-4 h-4"></i>
                     Ventas
                 </a>
+                
             </li>
             
         </ul>

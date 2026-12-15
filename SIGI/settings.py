@@ -51,7 +51,7 @@ INSTALLED_APPS = [
     'django_browser_reload',
     'tailwind',
     'theme',
-    'products',
+    'products.apps.ProductsConfig',
     'sales',
 ]
 
