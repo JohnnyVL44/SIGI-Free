@@ -1,3 +1,4 @@
+
 let selectedSaleId = null;
 
 function getCSRFToken() {
@@ -7,20 +8,22 @@ function getCSRFToken() {
         ?.split('=')[1];
 }
 
-
 document.addEventListener("DOMContentLoaded", () => {
 
     const detailModal = document.getElementById("saleDetailModal");
     const tbody = document.getElementById("sale-detail-body");
     const totalEl = document.getElementById("sale-total");
     const dateEl = document.getElementById("sale-date");
+    const timeEl = document.getElementById("sale-time");
+    const saleIdEl = document.getElementById("sale-id");
+    const noteEl = document.getElementById("sale-note");
 
     const viewButtons = document.querySelectorAll(".view-sale-btn");
 
     viewButtons.forEach(btn => {
         btn.addEventListener("click", async () => {
 
-            const saleId = btn.dataset.id;  
+            const saleId = btn.dataset.id;
 
             try {
                 const response = await fetch(`/sales/${saleId}/detail/`);
@@ -29,13 +32,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!response.ok) {
                     console.error(data.error);
                     alert(data.error || "Error al cargar detalle");
-                    return; 
+                    return;
                 }
 
-                // limpiar tabla
+                // Limpiar tabla
                 tbody.innerHTML = "";
 
-                // renderizar items
+                // Renderizar productos
                 data.items.forEach(item => {
                     const row = document.createElement("tr");
 
@@ -49,17 +52,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     tbody.appendChild(row);
                 });
 
-                // actualizar info general
+                // Actualizar información general
                 totalEl.textContent = data.total.toFixed(2);
-                dateEl.textContent = `Fecha: ${data.date}`;
-
-                const noteEl = document.getElementById("sale-note");
+                dateEl.textContent = data.date;
+                timeEl.textContent = data.time;
+                saleIdEl.textContent = data.id;
 
                 noteEl.textContent = data.notes
-                    ? `Observaciones: ${data.notes}`
+                    ? data.notes
                     : "Sin observaciones";
 
-                // abrir modal
+                // Abrir modal
                 detailModal.showModal();
 
             } catch (error) {
@@ -69,6 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    // Anulación de ventas
     const cancelModal = document.getElementById("cancelSaleModal");
     const confirmCancelBtn = document.getElementById("confirm-cancel-btn");
 
@@ -77,7 +81,6 @@ document.addEventListener("DOMContentLoaded", () => {
     cancelButtons.forEach(btn => {
         btn.addEventListener("click", () => {
 
-            // evitar anular si ya está deshabilitado visualmente
             if (btn.classList.contains("cursor-not-allowed")) return;
 
             selectedSaleId = btn.dataset.id;
@@ -101,8 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (response.ok) {
                 cancelModal.close();
-
-                // opción segura: recargar vista
                 window.location.reload();
 
             } else {

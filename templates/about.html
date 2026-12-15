@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Acerca de SIGI{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto p-6 lg:p-10 space-y-6">
+
+    <!-- Encabezado -->
+    <section class="flex flex-col items-center text-center gap-2 py-3">
+
+        <h2 class="text-4xl font-bold">SIGI</h2>
+
+        <p class="text-sm text-base-content/60 max-w-xl">
+            Sistema de gestión de inventario y ventas diseñado para simplificar
+            la administración de pequeños y medianos negocios.
+        </p>
+    </section>
+
+    <!-- Sobre el proyecto -->
+    <section class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body gap-3">
+            <div class="flex items-center gap-3">
+                <div class="size-9 rounded-lg bg-base-200 flex items-center justify-center">
+                    <i data-lucide="lightbulb" class="size-5"></i>
+                </div>
+                <h3 class="text-lg font-bold">Sobre el proyecto</h3>
+            </div>
+
+            <p class="text-sm text-base-content/70 leading-relaxed">
+                SIGI nace con el propósito de ofrecer una herramienta práctica
+                y accesible para gestionar las operaciones diarias de un negocio.
+                Su desarrollo está enfocado en simplificar el control de
+                inventario, las ventas y la administración de productos.
+            </p>
+        </div>
+    </section>
+
+    <!-- Desarrollador -->
+    <section class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body gap-4">
+            <div class="flex items-center gap-3">
+                <div class="size-9 rounded-lg bg-base-200 flex items-center justify-center">
+                    <i data-lucide="code-2" class="size-5"></i>
+                </div>
+                <h3 class="text-lg font-bold">Desarrollador</h3>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                <div class="size-20 shrink-0 rounded-2xl bg-base-200 flex items-center justify-center">
+                    <i data-lucide="user-round" class="size-10 text-base-content/50"></i>
+                </div>
+
+                <div class="text-center sm:text-left space-y-2">
+                    <h4 class="text-xl font-bold">
+                        Johnny Enrique Velásquez Lezama
+                    </h4>
+
+                    <p class="text-sm text-base-content/60 font-medium">
+                        Ingeniero de Sistemas
+                    </p>
+
+                    <p class="text-sm text-base-content/70 leading-relaxed">
+                        Apasionado por la tecnología y el desarrollo de soluciones
+                        informáticas. SIGI es uno de los proyectos enfocados en
+                        crear herramientas que faciliten y optimicen los procesos
+                        de los negocios.
+                    </p>
+
+                    <!-- Enlaces -->
+                    <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-2">
+
+                        <a href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-3 py-2 rounded-lg
+                                  bg-base-200/70 hover:bg-base-300
+                                  text-sm font-medium transition-colors">
+                            <i class="si si-github text-lg"></i>
+                            GitHub
+                        </a>
+
+                        <a href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-3 py-2 rounded-lg
+                                  bg-base-200/70 hover:bg-base-300
+                                  text-sm font-medium transition-colors">
+                            <img
+                                src="{% static 'images/linkedin.png' %}"
+                                alt="LinkedIn"
+                                class="size-4"
+                            >
+                            LinkedIn
+                        </a>
+
+                        <a href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-3 py-2 rounded-lg
+                                  bg-base-200/70 hover:bg-base-300
+                                  text-sm font-medium transition-colors">
+                            <i data-lucide="globe" class="size-4"></i>
+                            Portafolio
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Créditos -->
+    <section class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body gap-4">
+            <div class="flex items-center gap-3">
+                <div class="size-9 rounded-lg bg-base-200 flex items-center justify-center">
+                    <i data-lucide="info" class="size-5"></i>
+                </div>
+                <h3 class="text-lg font-bold">Información y créditos</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <p class="text-xs text-base-content/50">Producto</p>
+                    <p class="font-medium">SIGI Premium</p>
+                </div>
+
+                <div>
+                    <p class="text-xs text-base-content/50">Desarrollador</p>
+                    <p class="font-medium">Johnny Enrique Velásquez Lezama</p>
+                </div>
+
+                <div>
+                    <p class="text-xs text-base-content/50">Tecnologías</p>
+                    <p class="font-medium">Python, Django, JavaScript, Tailwind CSS y Electron</p>
+                </div>
+
+                <div>
+                    <p class="text-xs text-base-content/50">Año</p>
+                    <p class="font-medium">{% now "Y" %}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pie -->
+    <footer class="text-center pt-2 pb-4 space-y-1">
+        <p class="text-sm font-medium">SIGI Premium</p>
+        <p class="text-xs text-base-content/50">
+            Desarrollado por Johnny Enrique Velásquez Lezama.
+        </p>
+        <p class="text-xs text-base-content/40">
+            © {% now "Y" %} Todos los derechos reservados.
+        </p>
+    </footer>
+
+</div>
+{% endblock %}

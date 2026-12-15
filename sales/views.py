@@ -9,6 +9,9 @@ from products.models import Product, Category
 from .models import Sale, SaleDetail
 
 # Create your views here.
+def about(request):
+    return render(request, "about.html")
+
 def sales(request):
     sales = Sale.objects.filter(is_active=True).order_by('-date')
     return render(request, 'sales.html', {'sales':sales})
@@ -115,6 +118,7 @@ def get_sale_detail(request, sale_id):
         return JsonResponse({
             'id': sale.id,
             'date': sale.date.strftime("%d/%m/%Y"),
+            'time': sale.date.strftime("%H:%M"),
             'notes': sale.notes,
             'total': float(sale.total),
             'items': items

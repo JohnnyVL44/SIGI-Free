@@ -63,6 +63,18 @@
             </li>
             
         </ul>
+        <ul class="menu w-full mt-auto pt-3 border-t border-base-300">
+            <li class="py-1">
+                <a href="{% url 'about' %}"
+                class="w-full px-4 py-2 rounded-lg transition
+                {% if request.resolver_match.url_name == 'about' %}
+                bg-black text-white
+                {% endif %}">
+                    <i data-lucide="info" class="w-4 h-4"></i>
+                    Acerca de SIGI
+                </a>
+            </li>
+        </ul>
     </aside>
 
 </div>

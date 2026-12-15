@@ -37,31 +37,33 @@
         <table class="table w-full">
             <thead class="bg-base-200">
                 <tr>
-                    <th>#</th>
+                    <th># Factura</th>
                     <th>Fecha</th>
+                    <th>Hora</th>
                     <th>Observaciones</th>
                     <th class="text-center">Total</th>
                     <th class="text-center">Acciones</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for sale in sales %}
                 <tr class="hover">
-                    <td>{{ forloop.counter }}</td>
+                    <td>{{ sale.id }}</td>
                     <td>{{ sale.date|date:"d/m/Y" }}</td>
+                    <td>{{ sale.date|date:"H:i" }}</td>
 
                     <td class="max-w-xs truncate">
                         {{ sale.notes|default:"-" }}
                     </td>
+
                     <td class="text-center font-medium">
                         $ {{ sale.total }}
                     </td>
 
-                    <!-- Acciones -->
                     <td class="text-center">
                         <div class="flex justify-center gap-2">
 
-                            <!-- Ver detalle -->
                             <button type="button"
                                     class="view-sale-btn p-2 border border-gray-300 rounded-md
                                         hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
@@ -70,7 +72,6 @@
                                 <i data-lucide="eye" class="w-4 h-4"></i>
                             </button>
 
-                            <!-- Anular -->
                             <button type="button"
                                     class="cancel-sale-btn p-2 border border-gray-300 rounded-md
                                         hover:border-red-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer
@@ -98,45 +99,121 @@
 </div>
 
 <dialog id="saleDetailModal" class="modal">
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-3xl p-0 overflow-hidden">
 
-        <h3 class="font-semibold text-lg mb-2">
-            Detalle de Venta
-        </h3>
+        <!-- Encabezado -->
+        <div class="bg-base-200 px-6 py-5 border-b border-base-300">
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-base-content/50 font-semibold mb-1">
+                        Comprobante de venta
+                    </p>
+                    <h3 class="text-2xl font-bold">
+                        Detalle de venta
+                    </h3>
+                </div>
 
-        <p id="sale-date" class="text-sm text-gray-500 mb-4"></p>
-
-        <p id="sale-note"
-            class="text-sm text-gray-500 italic mb-4">
-        </p>
-
-        <div class="overflow-x-auto">
-            <table class="table w-full text-sm">
-                <thead class="bg-base-200">
-                    <tr>
-                        <th>Producto</th>
-                        <th class="text-center">Cantidad</th>
-                        <th class="text-center">Precio</th>
-                        <th class="text-center">Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody id="sale-detail-body">
-                    <!-- JS renderiza -->
-                </tbody>
-            </table>
+                <div class="text-right shrink-0">
+                    <p class="text-xs text-base-content/50 font-semibold uppercase">
+                        # Factura
+                    </p>
+                    <p id="sale-id" class="text-2xl font-bold text-base-content"></p>
+                </div>
+            </div>
         </div>
 
-        <div class="mt-4 text-right">
-            <p class="text-lg font-semibold">
-                Total: $<span id="sale-total"></span>
-            </p>
+        <!-- Información de la venta -->
+        <div class="px-6 py-5">
+            <div class="flex items-center justify-between gap-12 p-6 rounded-xl bg-base-200/60 mb-3">
+
+                <!-- Fecha -->
+                <div class="flex items-center gap-2">
+                    <div class="p-2 rounded-lg bg-base-300">
+                        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-base-content/50">Fecha</p>
+                        <p id="sale-date" class="font-semibold text-sm"></p>
+                    </div>
+                </div>
+
+                <div class="h-8 border-l border-base-300"></div>
+
+                <!-- Hora -->
+                <div class="flex items-center gap-2">
+                    <div class="p-2 rounded-lg bg-base-300">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-base-content/50">Hora</p>
+                        <p id="sale-time" class="font-semibold text-sm"></p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Observaciones -->
+            <div class="mb-6">
+                <p class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-2">
+                    Observaciones
+                </p>
+
+                <div class="bg-base-200/50 rounded-lg px-4 py-3">
+                    <p id="sale-note" class="text-sm text-base-content/80"></p>
+                </div>
+            </div>
+
+            <!-- Productos vendidos -->
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="font-bold text-base">
+                    Productos vendidos
+                </h4>
+
+                <span class="text-xs text-base-content/50">
+                    Detalle de artículos
+                </span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-base-300">
+                <table class="table w-full text-sm">
+                    <thead class="bg-base-200 text-base-content/70">
+                        <tr>
+                            <th class="font-semibold">Producto</th>
+                            <th class="text-center font-semibold">Cantidad</th>
+                            <th class="text-center font-semibold">Precio</th>
+                            <th class="text-center font-semibold">Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="sale-detail-body">
+                        <!-- JS renderiza -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Total -->
+            <div class="flex items-center justify-between p-6 mt-3">
+                <p class="text-base text-base-content/60">
+                    Total de la venta
+                </p>
+
+                <p class="text-2xl font-bold text-base-content">
+                    $ <span id="sale-total"></span>
+                </p>
+            </div>
         </div>
 
-        <div class="modal-action">
+        <!-- Acciones -->
+        <div class="px-6 py-4 border-t border-base-300 flex justify-end">
             <form method="dialog">
-                <button class="btn">Cerrar</button>
+                <button class="btn px-6">
+                    Cerrar
+                </button>
             </form>
         </div>
+
     </div>
 </dialog>
 
@@ -144,6 +221,7 @@
     <div class="modal-box">
         <div class="flex items-center justify-center gap-2 mb-4">
             <i data-lucide="alert-triangle" class="w-5 h-5 text-red-500"></i>
+
             <h3 class="font-bold text-lg leading-none">
                 Anular Venta
             </h3>
