@@ -308,9 +308,6 @@ def wallet_income(request):
         if not amount.is_finite() or amount <= 0 or amount.as_tuple().exponent < -2:
             raise ValueError
 
-        if not description:
-            raise ValueError
-
         with transaction.atomic():
             Wallet.objects.filter(pk=1).update(
                 total=F('total') + amount,
@@ -340,9 +337,6 @@ def wallet_expense(request):
         description = request.POST.get('description', '').strip()
 
         if not amount.is_finite() or amount <= 0 or amount.as_tuple().exponent < -2:
-            raise ValueError
-
-        if not description:
             raise ValueError
 
         with transaction.atomic():

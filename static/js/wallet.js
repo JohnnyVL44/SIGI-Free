@@ -42,9 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('change', updateTransactionType);
     });
 
-    // Enviar formulario
+    // Confirmación de saldo negativo
+    const negativeBalanceModal = document.getElementById('negativeBalanceModal');
+    const confirmNegativeBalanceBtn = document.getElementById('confirm-negative-balance-btn');
+
+    let pendingSubmission = false;
+
     form.addEventListener('submit', event => {
-        const type = document.querySelector(
+        const type = form.querySelector(
             'input[name="transaction_type"]:checked'
         ).value;
 
@@ -54,14 +59,20 @@ document.addEventListener('DOMContentLoaded', () => {
             ? form.dataset.incomeUrl
             : form.dataset.expenseUrl;
 
-        if (type === 'expense' && currentBalance - amount < 0) {
-            const confirmExpense = confirm(
-                'Esta transacción dejará el wallet con saldo negativo. ¿Deseas continuar?'
-            );
-
-            if (!confirmExpense) {
-                event.preventDefault();
-            }
+        if (
+            type === 'expense' &&
+            currentBalance >= 0 &&
+            currentBalance - amount < 0 &&
+            !pendingSubmission
+        ) {
+            event.preventDefault();
+            negativeBalanceModal.showModal();
         }
+    });
+
+    confirmNegativeBalanceBtn.addEventListener('click', () => {
+        pendingSubmission = true;
+        negativeBalanceModal.close();
+        form.requestSubmit();
     });
 });

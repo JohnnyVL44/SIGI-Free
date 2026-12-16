@@ -1,20 +1,47 @@
 import json
 from django.core.serializers.json import DjangoJSONEncoder
+from django.core.paginator import Paginator
+from django.utils.dateparse import parse_date
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db import transaction
+from django.utils import timezone
 
 from products.models import Product, Category
 from .models import Sale, SaleDetail
 
 # Create your views here.
 def about(request):
+    print("Hora Django:", timezone.localtime())
+    print("Zona horaria:", timezone.get_current_timezone_name())
     return render(request, "about.html")
 
 def sales(request):
     sales = Sale.objects.filter(is_active=True).order_by('-date')
-    return render(request, 'sales.html', {'sales':sales})
+
+    start_date = request.GET.get('start_date', '')
+    end_date = request.GET.get('end_date', '')
+
+    if start_date:
+        parsed_start = parse_date(start_date)
+        if parsed_start:
+            sales = sales.filter(date__date__gte=parsed_start)
+
+    if end_date:
+        parsed_end = parse_date(end_date)
+        if parsed_end:
+            sales = sales.filter(date__date__lte=parsed_end)
+
+    paginator = Paginator(sales, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    return render(request, 'sales.html', {
+        'sales': page_obj,
+        'page_obj': page_obj,
+        'start_date': start_date,
+        'end_date': end_date,
+    })
 
 def create_sale_page(request):
     products = Product.objects.filter(is_active=True)

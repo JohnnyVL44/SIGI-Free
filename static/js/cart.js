@@ -414,7 +414,7 @@ function renderOneRow() {
             quantity = product.stock;
             quantityInput.value = quantity;
 
-            showAlert(`Stock máximo disponible: ${product.stock}`);
+            showAlert(`Stock máximo disponible: ${product.stock}`, "warning");
         }
         const subtotal = product.price * quantity;
 
@@ -471,29 +471,41 @@ function showAlert(message, type = "error") {
 
     alertMessage.textContent = message;
 
-    if (type === "success") {
-        alertTitle.textContent = "Operación exitosa";
+    const styles = {
+        success: {
+            title: "Operación exitosa",
+            outer: "bg-green-100",
+            inner: "bg-green-500",
+            icon: "check"
+        },
+        error: {
+            title: "Ha ocurrido un error",
+            outer: "bg-red-100",
+            inner: "bg-red-500",
+            icon: "x"
+        },
+        warning: {
+            title: "Advertencia",
+            outer: "bg-yellow-100",
+            inner: "bg-yellow-500",
+            icon: "alert-triangle"
+        }
+    };
 
-        alertIcon.className =
-            "mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-100";
+    const style = styles[type] || styles.error;
 
-        alertIcon.innerHTML = `
-            <span class="flex h-16 w-16 items-center justify-center rounded-full bg-green-500">
-                <i data-lucide="check" class="h-8 w-8 text-white"></i>
-            </span>
-        `;
-    } else {
-        alertTitle.textContent = "Ha ocurrido un error";
+    alertTitle.textContent = style.title;
 
-        alertIcon.className =
-            "mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-red-100";
+    alertIcon.className = `
+        mx-auto mb-4 flex h-20 w-20 items-center justify-center
+        rounded-full ${style.outer}
+    `;
 
-        alertIcon.innerHTML = `
-            <span class="flex h-16 w-16 items-center justify-center rounded-full bg-red-500">
-                <i data-lucide="x" class="h-8 w-8 text-white"></i>
-            </span>
-        `;
-    }
+    alertIcon.innerHTML = `
+        <span class="flex h-16 w-16 items-center justify-center rounded-full ${style.inner}">
+            <i data-lucide="${style.icon}" class="h-8 w-8 text-white"></i>
+        </span>
+    `;
 
     if (window.lucide) {
         lucide.createIcons();

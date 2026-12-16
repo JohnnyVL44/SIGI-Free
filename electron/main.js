@@ -62,6 +62,10 @@ function startDjango() {
         ...process.env
     };
 
+    env.SIGI_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    log(`Zona horaria detectada: ${env.SIGI_TIME_ZONE}`);
+
     if (app.isPackaged) {
         env.SIGI_DATA_DIR = path.join(
             app.getPath("appData"),

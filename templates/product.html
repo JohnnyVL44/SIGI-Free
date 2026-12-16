@@ -26,82 +26,94 @@
 <div class="max-w-6xl mx-auto">
 
     <div class="flex justify-end items-center mb-6">
-        <button id="create-product-btn" class="btn btn-sm bg-black text-white hover:bg-gray-800 flex items-center gap-2">            
+        <button id="create-product-btn"
+                class="btn btn-sm bg-black text-white hover:bg-gray-800 flex items-center gap-2">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Nuevo producto
         </button>
     </div>
 
     <div class="bg-base-100 border border-base-300 rounded-xl shadow-sm overflow-hidden mb-6">
-    <table class="table w-full text-sm">
 
-        <thead class="bg-base-200">
-            <tr>
-                <th class="w-12">#</th>
-                <th>Nombre</th>
-                <th>Categoría</th>
-                <th class="text-center">Descripción</th>
-                <th class="text-center">Precio</th>
-                <th class="text-center">Stock</th>
-                <th class="w-32 text-center">Acciones</th>
-            </tr>
-        </thead>
+        <div class="p-4 border-b border-base-300">
+            <h2 class="font-semibold">Productos</h2>
+            <p class="text-sm text-base-content/60">
+                Administra los productos, precios y existencias de tu inventario.
+            </p>
+        </div>
 
-        <tbody>
-            {% for product in products %}
-            <tr class="hover">
-                <td>{{ forloop.counter }}</td>
-                <td class="font-medium">{{ product.name }}</td>
-                <td>{{ product.category.name }}</td>
-                <td class="text-center">
-                    {% if product.description %}
-                        {{ product.description }}
-                    {% else %}
-                        -
-                    {% endif %}
-                    </td>
-                <td class="text-center">$ {{ product.price }}</td>
-                <td class="text-center">{{ product.stock }}</td>
+        <div class="overflow-x-auto">
+            <table class="table w-full text-sm">
 
-                <td class="text-center">
-                    <div class="flex justify-center gap-2">
+                <thead class="bg-base-200">
+                    <tr>
+                        <th class="w-12">#</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th class="text-center">Descripción</th>
+                        <th class="text-center">Precio</th>
+                        <th class="text-center">Stock</th>
+                        <th class="w-32 text-center">Acciones</th>
+                    </tr>
+                </thead>
 
-                        <!-- Editar -->
+                <tbody>
+                    {% for product in products %}
+                    <tr class="hover">
+                        <td>{{ forloop.counter }}</td>
+                        <td class="font-medium">{{ product.name }}</td>
+                        <td>{{ product.category.name }}</td>
 
-                        <button class="edit-product-btn p-2 border border-gray-300 rounded-md
-                                    hover:border-green-500 hover:text-green-600 hover:bg-green-50 transition cursor-pointer"
-                                title="Editar"
-                                data-id="{{ product.id }}"
-                                data-name="{{ product.name }}"
-                                data-price="{{ product.price }}"
-                                data-category="{{ product.category.id }}"
-                                data-stock="{{ product.stock }}"
-                                data-description="{{ product.description|default:'' }}">
-                            <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
+                        <td class="text-center">
+                            {% if product.description %}
+                                {{ product.description }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
 
-                        <!-- Eliminar -->
+                        <td class="text-center">$ {{ product.price }}</td>
+                        <td class="text-center">{{ product.stock }}</td>
 
-                        <button type="button"
-                                class="delete-product-btn p-2 border border-gray-300 rounded-md
-                                    hover:border-red-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
-                                data-id="{{ product.id}}"
-                                title="Eliminar">
-                            <i data-lucide="trash" class="w-4 h-4"></i>
-                        </button>
+                        <td class="text-center">
+                            <div class="flex justify-center gap-2">
 
-                    </div>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" class="text-center text-base-content/60 py-6">
-                    No hay productos registrados
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                                <button type="button"
+                                        class="edit-product-btn p-2 border border-gray-300 rounded-md hover:border-green-500 hover:text-green-600 hover:bg-green-50 transition cursor-pointer"
+                                        title="Editar"
+                                        data-id="{{ product.id }}"
+                                        data-name="{{ product.name }}"
+                                        data-price="{{ product.price }}"
+                                        data-category="{{ product.category.id }}"
+                                        data-stock="{{ product.stock }}"
+                                        data-description="{{ product.description|default:'' }}">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="delete-product-btn p-2 border border-gray-300 rounded-md hover:border-red-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                                        data-id="{{ product.id }}"
+                                        title="Eliminar">
+                                    <i data-lucide="trash" class="w-4 h-4"></i>
+                                </button>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-base-content/60 py-8">
+                            No hay productos registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
 </div>
 
 </div>

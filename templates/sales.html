@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% load static %}
@@ -17,7 +18,7 @@
                 Ventas
             </h1>
             <p class="text-sm text-gray-600">
-                Lista de Ventas registradas.
+                Lista de ventas registradas.
             </p>
         </div>
     </div>
@@ -25,79 +26,166 @@
 
 <div class="max-w-6xl mx-auto">
 
-    <div class="flex justify-end items-center mb-6">
+    <!-- Filtros y nueva venta -->
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+
+        <!-- Filtros -->
+        <form method="GET" class="flex flex-wrap items-end gap-3">
+
+            <div class="flex flex-col gap-2">
+                <label class="text-sm text-base-content/70">
+                    Fecha inicial
+                </label>
+                <input type="date"
+                       name="start_date"
+                       value="{{ start_date }}"
+                       class="input input-bordered input-sm">
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="text-sm text-base-content/70">
+                    Fecha final
+                </label>
+                <input type="date"
+                       name="end_date"
+                       value="{{ end_date }}"
+                       class="input input-bordered input-sm">
+            </div>
+
+            <button type="submit"
+                    class="btn btn-sm bg-black text-white hover:bg-gray-800">
+                <i data-lucide="filter" class="w-4 h-4"></i>
+                Filtrar
+            </button>
+
+            <a href="{% url 'sales' %}"
+               class="btn btn-sm">
+                Limpiar
+            </a>
+
+        </form>
+
+        <!-- Nueva venta -->
         <a href="{% url 'create_sale_page' %}"
-            class="btn btn-sm bg-black text-white hover:bg-gray-800 flex items-center gap-2">
+           class="btn btn-sm bg-black text-white hover:bg-gray-800 flex items-center gap-2">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Nueva Venta
         </a>
+
     </div>
 
+    <!-- Tabla de ventas -->
     <div class="bg-base-100 border border-base-300 rounded-xl shadow-sm overflow-hidden mb-6">
-        <table class="table w-full">
-            <thead class="bg-base-200">
-                <tr>
-                    <th># Factura</th>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                    <th>Observaciones</th>
-                    <th class="text-center">Total</th>
-                    <th class="text-center">Acciones</th>
-                </tr>
-            </thead>
 
-            <tbody>
-                {% for sale in sales %}
-                <tr class="hover">
-                    <td>{{ sale.id }}</td>
-                    <td>{{ sale.date|date:"d/m/Y" }}</td>
-                    <td>{{ sale.date|date:"H:i" }}</td>
+        <div class="p-4 border-b border-base-300">
+            <h2 class="font-semibold">Historial de ventas</h2>
+            <p class="text-sm text-base-content/60">
+                Consulta y administra las ventas registradas.
+            </p>
+        </div>
 
-                    <td class="max-w-xs truncate">
-                        {{ sale.notes|default:"-" }}
-                    </td>
+        <div class="overflow-x-auto">
+            <table class="table w-full">
 
-                    <td class="text-center font-medium">
-                        $ {{ sale.total }}
-                    </td>
+                <thead class="bg-base-200">
+                    <tr>
+                        <th># Factura</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Observaciones</th>
+                        <th class="text-center">Total</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
 
-                    <td class="text-center">
-                        <div class="flex justify-center gap-2">
+                <tbody>
+                    {% for sale in sales %}
+                    <tr class="hover">
 
-                            <button type="button"
-                                    class="view-sale-btn p-2 border border-gray-300 rounded-md
-                                        hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
-                                    title="Ver detalle"
-                                    data-id="{{ sale.id }}">
-                                <i data-lucide="eye" class="w-4 h-4"></i>
-                            </button>
+                        <td>{{ sale.id }}</td>
 
-                            <button type="button"
-                                    class="cancel-sale-btn p-2 border border-gray-300 rounded-md
-                                        hover:border-red-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer
-                                        {% if not sale.is_active %}opacity-50 cursor-not-allowed{% endif %}"
-                                    title="Anular"
-                                    data-id="{{ sale.id }}">
-                                <i data-lucide="x-circle" class="w-4 h-4"></i>
-                            </button>
+                        <td>{{ sale.date|date:"d/m/Y" }}</td>
 
-                        </div>
-                    </td>
-                </tr>
+                        <td>{{ sale.date|date:"H:i" }}</td>
 
-                {% empty %}
-                <tr>
-                    <td colspan="6" class="text-center text-base-content/60 py-6">
-                        No hay ventas registradas
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        <td class="max-w-xs truncate">
+                            {{ sale.notes|default:"-" }}
+                        </td>
+
+                        <td class="text-center font-medium">
+                            $ {{ sale.total }}
+                        </td>
+
+                        <td class="text-center">
+                            <div class="flex justify-center gap-2">
+
+                                <!-- Ver detalle -->
+                                <button type="button"
+                                        class="view-sale-btn p-2 border border-gray-300 rounded-md
+                                            hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                                        title="Ver detalle"
+                                        data-id="{{ sale.id }}">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+
+                                <!-- Anular venta -->
+                                <button type="button"
+                                        class="cancel-sale-btn p-2 border border-gray-300 rounded-md
+                                            hover:border-red-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer
+                                            {% if not sale.is_active %}opacity-50 cursor-not-allowed{% endif %}"
+                                        title="Anular"
+                                        data-id="{{ sale.id }}">
+                                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                </button>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-base-content/60 py-8">
+                            No se encontraron ventas para los filtros seleccionados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
     </div>
+
+    <!-- Paginación -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="flex justify-center items-center gap-2 mb-6">
+
+        {% if page_obj.has_previous %}
+        <a href="?start_date={{ start_date }}&end_date={{ end_date }}&page={{ page_obj.previous_page_number }}"
+           class="btn btn-sm">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            Anterior
+        </a>
+        {% endif %}
+
+        <span class="text-sm text-base-content/60 px-3">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?start_date={{ start_date }}&end_date={{ end_date }}&page={{ page_obj.next_page_number }}"
+           class="btn btn-sm">
+            Siguiente
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </a>
+        {% endif %}
+
+    </div>
+    {% endif %}
 
 </div>
 
+<!-- Modal: Detalle de venta -->
 <dialog id="saleDetailModal" class="modal">
     <div class="modal-box max-w-3xl p-0 overflow-hidden">
 
@@ -124,6 +212,7 @@
 
         <!-- Información de la venta -->
         <div class="px-6 py-5">
+
             <div class="flex items-center justify-between gap-12 p-6 rounded-xl bg-base-200/60 mb-3">
 
                 <!-- Fecha -->
@@ -203,6 +292,7 @@
                     $ <span id="sale-total"></span>
                 </p>
             </div>
+
         </div>
 
         <!-- Acciones -->
@@ -217,8 +307,10 @@
     </div>
 </dialog>
 
+<!-- Modal: Anular venta -->
 <dialog id="cancelSaleModal" class="modal">
     <div class="modal-box">
+
         <div class="flex items-center justify-center gap-2 mb-4">
             <i data-lucide="alert-triangle" class="w-5 h-5 text-red-500"></i>
 
@@ -246,6 +338,7 @@
 
             </form>
         </div>
+
     </div>
 </dialog>
 

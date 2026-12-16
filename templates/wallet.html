@@ -205,8 +205,8 @@
                 <textarea name="description"
                           placeholder="Describe el movimiento..."
                           maxlength="255"
-                          class="w-full px-4 py-2 border border-gray-300 rounded-md text-sm"
-                          required></textarea>
+                          class="w-full px-4 py-2 border border-gray-300 rounded-md text-sm">
+                </textarea>
             </div>
 
             <div class="flex justify-end gap-2">
@@ -224,6 +224,38 @@
             </div>
 
         </form>
+    </div>
+</dialog>
+
+<dialog id="negativeBalanceModal" class="modal">
+    <div class="modal-box">
+
+        <div class="flex items-center justify-center gap-2 mb-4">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-500"></i>
+            <h3 class="font-semibold text-lg">
+                Saldo negativo
+            </h3>
+        </div>
+
+        <p class="py-2 text-sm text-gray-600">
+            Esta transacción dejará el wallet con saldo negativo.
+            ¿Deseas continuar?
+        </p>
+
+        <div class="modal-action justify-center">
+            <form method="dialog" class="flex gap-2 justify-between w-full">
+                <button class="btn">
+                    Cancelar
+                </button>
+
+                <button id="confirm-negative-balance-btn"
+                        type="button"
+                        class="btn btn-warning text-white">
+                    Continuar
+                </button>
+            </form>
+        </div>
+
     </div>
 </dialog>
 

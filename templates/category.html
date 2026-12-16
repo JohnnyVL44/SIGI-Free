@@ -24,6 +24,7 @@
 </div>
 
 <div class="max-w-6xl mx-auto">
+
     <div class="flex justify-end items-center mb-6">
         <button id="create-category-btn"
                 class="btn btn-sm bg-black text-white hover:bg-gray-800 flex items-center gap-2">
@@ -33,66 +34,74 @@
     </div>
 
     <div class="bg-base-100 border border-base-300 rounded-xl shadow-sm overflow-hidden mb-6">
-        <table class="table w-full">
-            <thead class="bg-base-200">
-                <tr>
-                    <th>#</th>
-                    <th>Nombre</th>
-                    <th class="text-center">Descripción</th>
-                    <th class="text-center">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for category in categories %}
-                <tr class="hover">
-                    <td>{{ forloop.counter }}</td>
-                    <td class="font-medium">{{ category.name }}</td>
-                    <td class="text-center">
-                    {% if category.description %}
-                        {{ category.description }}
-                    {% else %}
-                        -
-                    {% endif %}
-                    </td>
-                    <td class="text-center">
-                    <div class="flex justify-center gap-2">
 
-                        <!-- editar -->
-                        <button type="button"
-                                class="edit-category-btn p-2 border border-gray-300 rounded-md
-                                    hover:border-green-500 hover:text-green-600 hover:bg-green-50 transition cursor-pointer"
-                                title="Editar"
-                                data-id="{{ category.id }}"
-                                data-name="{{ category.name }}"
-                                data-description="{{ category.description|default:'' }}"
-                            >
-                            <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
+        <div class="p-4 border-b border-base-300">
+            <h2 class="font-semibold">Categorías</h2>
+            <p class="text-sm text-base-content/60">
+                Administra las categorías de tus productos.
+            </p>
+        </div>
 
-                        <!-- eliminar -->
-                        <button type="button"
-                                class="delete-category-btn p-2 border border-gray-300 rounded-md
-                                    hover:border-red-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
-                                title="Eliminar"
-                                data-id="{{ category.id }}">
-                            <i data-lucide="trash" class="w-4 h-4"></i>
-                        </button>
+        <div class="overflow-x-auto">
+            <table class="table w-full">
+                <thead class="bg-base-200">
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre</th>
+                        <th class="text-center">Descripción</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
 
-                    </div>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="2" class="text-center text-base-content/60 py-6">
-                        No hay categorías registradas
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
+                <tbody>
+                    {% for category in categories %}
+                    <tr class="hover">
+                        <td>{{ forloop.counter }}</td>
+                        <td class="font-medium">{{ category.name }}</td>
 
-        </table>
+                        <td class="text-center">
+                            {% if category.description %}
+                                {{ category.description }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            <div class="flex justify-center gap-2">
+
+                                <button type="button"
+                                        class="edit-category-btn p-2 border border-gray-300 rounded-md hover:border-green-500 hover:text-green-600 hover:bg-green-50 transition cursor-pointer"
+                                        title="Editar"
+                                        data-id="{{ category.id }}"
+                                        data-name="{{ category.name }}"
+                                        data-description="{{ category.description|default:'' }}">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="delete-category-btn p-2 border border-gray-300 rounded-md hover:border-red-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                                        title="Eliminar"
+                                        data-id="{{ category.id }}">
+                                    <i data-lucide="trash" class="w-4 h-4"></i>
+                                </button>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-base-content/60 py-8">
+                            No hay categorías registradas.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
     </div>
-
 </div>
 
 <!-- dialog -->
