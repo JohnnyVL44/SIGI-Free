@@ -25,12 +25,51 @@
 
 <div class="max-w-6xl mx-auto">
 
-    <div class="flex justify-end items-center mb-6">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+
+        <form method="GET" class="flex flex-wrap items-end gap-3">
+
+            <div class="flex flex-col gap-2">
+                <label class="text-sm text-base-content/70">Buscar producto</label>
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Nombre o descripción"
+                    class="input input-bordered input-sm w-56">
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="text-sm text-base-content/70">Categoría</label>
+                <select name="category" class="select select-bordered select-sm w-44">
+                    <option value="">Todas las categorías</option>
+
+                    {% for category in categories %}
+                    <option value="{{ category.id }}"
+                        {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-sm bg-black text-white hover:bg-gray-800">
+                <i data-lucide="filter" class="w-4 h-4"></i>
+                Filtrar
+            </button>
+
+            <a href="{% url 'product' %}" class="btn btn-sm">
+                Limpiar
+            </a>
+
+        </form>
+
         <button id="create-product-btn"
                 class="btn btn-sm bg-black text-white hover:bg-gray-800 flex items-center gap-2">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Nuevo producto
         </button>
+
     </div>
 
     <div class="bg-base-100 border border-base-300 rounded-xl shadow-sm overflow-hidden mb-6">
@@ -60,7 +99,7 @@
                 <tbody>
                     {% for product in products %}
                     <tr class="hover">
-                        <td>{{ forloop.counter }}</td>
+                        <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
                         <td class="font-medium">{{ product.name }}</td>
                         <td>{{ product.category.name }}</td>
 
@@ -114,6 +153,33 @@
         </div>
 
     </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="flex justify-center items-center gap-2 mb-6">
+
+        {% if page_obj.has_previous %}
+        <a href="?search={{ search|urlencode }}&category={{ selected_category }}&page={{ page_obj.previous_page_number }}"
+        class="btn btn-sm">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            Anterior
+        </a>
+        {% endif %}
+
+        <span class="text-sm text-base-content/60 px-3">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?search={{ search|urlencode }}&category={{ selected_category }}&page={{ page_obj.next_page_number }}"
+        class="btn btn-sm">
+            Siguiente
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </a>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
 </div>
 
 </div>

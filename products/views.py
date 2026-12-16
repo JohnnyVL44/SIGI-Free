@@ -5,6 +5,7 @@ from datetime import datetime, date
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Sum, Q, F
 from django.db.models.functions import TruncDate
@@ -221,6 +222,7 @@ def category(request):
         'categories': categories
     })
 
+
 def product(request):
     if request.method == 'POST':
 
@@ -232,9 +234,8 @@ def product(request):
                 product.is_active = False
                 product.save()
             return redirect('product')
-        
+
         # EDITAR / CREAR
-        
         product_id = request.POST.get('product_id')
         name = request.POST.get('name')
         price = request.POST.get('price')
@@ -246,7 +247,6 @@ def product(request):
             category = Category.objects.filter(id=category_id).first()
 
             if product_id:
-                # EDITAR
                 product = Product.objects.filter(id=product_id).first()
                 if product and category:
                     product.name = name
@@ -256,7 +256,6 @@ def product(request):
                     product.description = description
                     product.save()
             else:
-                # CREAR
                 if name and category:
                     Product.objects.create(
                         name=name,
@@ -268,13 +267,34 @@ def product(request):
 
         return redirect('product')
 
-    products = Product.objects.filter(is_active=True)
+    products = Product.objects.filter(is_active=True).select_related('category')
     categories = Category.objects.filter(is_active=True)
 
+    # BÚSQUEDA
+    search = request.GET.get('search', '').strip()
+    if search:
+        products = products.filter(
+            Q(name__icontains=search) |
+            Q(description__icontains=search)
+        )
+
+    # FILTRO POR CATEGORÍA
+    category_id = request.GET.get('category', '')
+    if category_id:
+        products = products.filter(category_id=category_id)
+
+    # PAGINACIÓN
+    paginator = Paginator(products.order_by('name'), 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
     return render(request, 'product.html', {
-        'products': products,
-        'categories': categories
+        'products': page_obj,
+        'page_obj': page_obj,
+        'categories': categories,
+        'search': search,
+        'selected_category': category_id,
     })
+
 
 def wallet(request):
     wallet = Wallet.objects.get(pk=1)
