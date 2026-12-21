@@ -2,19 +2,11 @@
 {
   "name": "sigi-free",
   "version": "1.0.0",
-  "description": "Sistema gratuito de gestión de inventario y ventas para pequeños negocios",
+  "description": "Software de gestión de inventario y ventas desarrollado por KUBO",
   "main": "electron/main.js",
-  "author": "Johnny Velásquez Lezama",
+  "author": "KUBO",
   "license": "GPL-3.0-only",
   "type": "commonjs",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/Galleto44/SIGI---Free.git"
-  },
-  "bugs": {
-    "url": "https://github.com/Galleto44/SIGI---Free/issues"
-  },
-  "homepage": "https://github.com/Galleto44/SIGI---Free#readme",
   "scripts": {
     "start": "electron .",
     "pack": "electron-builder --dir",
@@ -27,7 +19,7 @@
   "build": {
     "appId": "com.sigifree.desktop",
     "productName": "SIGI Free",
-    "copyright": "Copyright © 2026 Johnny Enrique Velásquez Lezama",
+    "copyright": "Copyright © 2026 KUBO",
     "directories": {
       "output": "release"
     },
