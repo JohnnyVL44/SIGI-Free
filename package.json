@@ -34,7 +34,8 @@
       }
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/sigi-icon.ico"
     },
     "nsis": {
       "oneClick": false,
