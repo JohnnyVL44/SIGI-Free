@@ -140,7 +140,7 @@ USE_TZ = True
 STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
-    BUNDLE_DIR / "theme" / "static",
+    BUNDLE_DIR / "static",
 ]
 
 STATIC_ROOT = BUNDLE_DIR / "staticfiles"
