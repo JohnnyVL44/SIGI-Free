@@ -247,14 +247,24 @@ def product(request):
             category = Category.objects.filter(id=category_id).first()
 
             if product_id:
-                product = Product.objects.filter(id=product_id).first()
-                if product and category:
-                    product.name = name
-                    product.price = price or 0
-                    product.category = category
-                    product.stock = stock or 0
-                    product.description = description
-                    product.save()
+                product = Product.objects.filter(
+                    id=product_id,
+                    is_active=True
+                ).first()
+
+                if not product:
+                    return redirect('product')
+
+                if not category:
+                    return redirect('product')
+
+                product.name = name
+                product.price = price or 0
+                product.category = category
+                product.stock = stock or 0
+                product.description = description
+                product.save()
+
             else:
                 if name and category:
                     Product.objects.create(
