@@ -74,7 +74,7 @@ function startDjango() {
     });
 
     djangoProcess.stderr.on("data", data => {
-        log(`BACKEND ERROR: ${data.toString().trimEnd()}`);
+        log(`BACKEND: ${data.toString().trimEnd()}`);
     });
 
     djangoProcess.on("error", error => {
