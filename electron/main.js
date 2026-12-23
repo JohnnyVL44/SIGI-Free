@@ -22,92 +22,71 @@ function log(message) {
         try {
             fs.appendFileSync(logFile, line + "\n", "utf8");
         } catch (error) {
-            console.error("No se pudo escribir el registro:", error);
+            console.error("Error al escribir el registro:", error);
         }
     }
 }
 
 function startDjango() {
-    let executable;
-    let args = [];
-    let cwd;
-
-    if (app.isPackaged) {
-        executable = path.join(
-            process.resourcesPath,
-            "backend",
-            "SIGIBackend.exe"
+    const executable = app.isPackaged
+        ? path.join(process.resourcesPath, "backend", "SIGIBackend.exe")
+        : path.join(
+            app.getAppPath(),
+            "venv",
+            process.platform === "win32"
+                ? "Scripts/python.exe"
+                : "bin/python"
         );
-        cwd = app.getPath("userData");
-    } else {
-        executable = process.platform === "win32"
-            ? path.join(app.getAppPath(), "venv", "Scripts", "python.exe")
-            : path.join(app.getAppPath(), "venv", "bin", "python");
 
-        args = [path.join(app.getAppPath(), "run_backend.py")];
-        cwd = app.getAppPath();
-    }
+    const args = app.isPackaged
+        ? []
+        : [path.join(app.getAppPath(), "run_backend.py")];
 
-    log(`Aplicación empaquetada: ${app.isPackaged}`);
-    log(`Backend: ${executable}`);
-    log(`Directorio de trabajo: ${cwd}`);
-    log(`URL esperada: ${URL}`);
+    const cwd = app.isPackaged
+        ? app.getPath("userData")
+        : app.getAppPath();
 
     if (!fs.existsSync(executable)) {
-        log("ERROR: No existe el ejecutable del backend.");
+        log(`ERROR: No existe el ejecutable: ${executable}`);
         return false;
     }
 
     const env = {
-        ...process.env
+        ...process.env,
+        SIGI_TIME_ZONE: Intl.DateTimeFormat().resolvedOptions().timeZone
     };
 
-    env.SIGI_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-    log(`Zona horaria detectada: ${env.SIGI_TIME_ZONE}`);
-
     if (app.isPackaged) {
-        env.SIGI_DATA_DIR = path.join(
-            app.getPath("appData"),
-            "SIGI Free"
-        );
+        env.SIGI_DATA_DIR = path.join(app.getPath("appData"), "SIGI Free");
     }
 
-    try {
-        djangoProcess = spawn(executable, args, {
-            cwd,
-            stdio: ["ignore", "pipe", "pipe"],
-            windowsHide: true,
-            env
-        });
+    log(`Iniciando backend: ${executable}`);
 
-        djangoProcess.stdout.on("data", (data) => {
-            log(`BACKEND: ${data.toString().trimEnd()}`);
-        });
+    djangoProcess = spawn(executable, args, {
+        cwd,
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+        env
+    });
 
-        djangoProcess.stderr.on("data", (data) => {
-            log(`BACKEND ERROR: ${data.toString().trimEnd()}`);
-        });
+    djangoProcess.stdout.on("data", data => {
+        log(`BACKEND: ${data.toString().trimEnd()}`);
+    });
 
-        djangoProcess.on("error", (error) => {
-            log(`ERROR AL INICIAR BACKEND: ${error.stack || error}`);
-        });
+    djangoProcess.stderr.on("data", data => {
+        log(`BACKEND ERROR: ${data.toString().trimEnd()}`);
+    });
 
-        djangoProcess.on("exit", (code, signal) => {
-            log(`Backend finalizado. Código: ${code}; señal: ${signal}`);
+    djangoProcess.on("error", error => {
+        log(`ERROR AL INICIAR BACKEND: ${error.stack || error}`);
+    });
 
-            djangoProcess = null;
+    djangoProcess.on("exit", (code, signal) => {
+        log(`Backend finalizado. Código: ${code}; señal: ${signal}`);
+        djangoProcess = null;
+    });
 
-            if (!quitting) {
-                log("El backend terminó mientras Electron seguía activo.");
-            }
-        });
-
-        return true;
-    } catch (error) {
-        log(`ERROR AL CREAR PROCESO: ${error.stack || error}`);
-        return false;
-    }
+    return true;
 }
 
 async function waitForDjango(maxAttempts = 240) {
@@ -120,93 +99,76 @@ async function waitForDjango(maxAttempts = 240) {
             const response = await fetch(URL);
 
             if (response.ok) {
-                log(`Django respondió correctamente: HTTP ${response.status}`);
+                log("Django está disponible.");
                 return true;
             }
-
-            log(`Django respondió con HTTP ${response.status}`);
         } catch (error) {
             if (attempt % 10 === 0) {
-                log(`Intento ${attempt + 1}: Django todavía no responde.`);
+                log(`Esperando Django... intento ${attempt + 1}`);
             }
         }
 
         await new Promise(resolve => setTimeout(resolve, 500));
     }
 
-    log("ERROR: Django no respondió dentro del tiempo límite.");
+    log("ERROR: Django no respondió a tiempo.");
     return false;
 }
 
 async function createWindow() {
-    log("Iniciando creación de la ventana.");
-
-    const started = startDjango();
-
-    if (!started) {
-        log("No se pudo iniciar el backend. Cerrando aplicación.");
+    if (!startDjango()) {
         app.quit();
         return;
     }
 
-    const ready = await waitForDjango();
-
-    if (!ready) {
-        log("No se creará la ventana porque Django no está disponible.");
+    if (!await waitForDjango()) {
         app.quit();
         return;
     }
+
+    mainWindow = new BrowserWindow({
+        width: 1280,
+        height: 800,
+        minWidth: 1000,
+        minHeight: 650,
+        show: false,
+        autoHideMenuBar: true,
+        webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true
+        }
+    });
+
+    mainWindow.once("ready-to-show", () => {
+        mainWindow.maximize();
+        mainWindow.show();
+        log("SIGI Free se abrió maximizado.");
+    });
+
+    mainWindow.on("closed", () => {
+        mainWindow = null;
+    });
 
     try {
-        mainWindow = new BrowserWindow({
-            width: 1280,
-            height: 800,
-            minWidth: 1000,
-            minHeight: 650,
-            autoHideMenuBar: true,
-            webPreferences: {
-                nodeIntegration: false,
-                contextIsolation: true
-            }
-        });
-
-        mainWindow.on("ready-to-show", () => {
-            log("La ventana de Electron está lista para mostrarse.");
-        });
-
-        mainWindow.on("closed", () => {
-            mainWindow = null;
-            log("La ventana de Electron se cerró.");
-        });
-
-        log("Cargando la aplicación en Electron.");
         await mainWindow.loadURL(URL);
-        log("La página se cargó correctamente.");
+        log("Aplicación cargada correctamente.");
     } catch (error) {
-        log(`ERROR AL CREAR O CARGAR LA VENTANA: ${error.stack || error}`);
+        log(`ERROR AL CARGAR LA APLICACIÓN: ${error.stack || error}`);
         app.quit();
     }
 }
 
 app.whenReady().then(() => {
     logFile = path.join(app.getPath("userData"), "sigi-startup.log");
+
     log("========================================");
     log("Inicio de SIGI Free");
     log(`Versión: ${app.getVersion()}`);
-    log(`Directorio de usuario: ${app.getPath("userData")}`);
 
     return createWindow();
-}).catch((error) => {
+}).catch(error => {
     log(`ERROR GENERAL: ${error.stack || error}`);
     app.quit();
-});
-
-process.on("uncaughtException", (error) => {
-    log(`EXCEPCIÓN NO CONTROLADA: ${error.stack || error}`);
-});
-
-process.on("unhandledRejection", (error) => {
-    log(`PROMESA RECHAZADA: ${error?.stack || error}`);
 });
 
 app.on("before-quit", () => {
@@ -222,4 +184,12 @@ app.on("window-all-closed", () => {
     if (process.platform !== "darwin") {
         app.quit();
     }
+});
+
+process.on("uncaughtException", error => {
+    log(`EXCEPCIÓN NO CONTROLADA: ${error.stack || error}`);
+});
+
+process.on("unhandledRejection", error => {
+    log(`PROMESA RECHAZADA: ${error?.stack || error}`);
 });

@@ -6,23 +6,19 @@ function fillProductForm({
     stock = '',
     description = ''
 }) {
+    const form = document.getElementById('product-form');
+
+    form.reset();
+
     document.getElementById('product_id').value = id;
-    document.querySelector('input[name="name"]').value = name;
-    document.querySelector('input[name="price"]').value = price;
-    document.querySelector('input[name="stock"]').value = stock;
-    document.querySelector('textarea[name="description"]').value = description;
+    document.getElementById('product-name').value = name;
+    document.getElementById('product-price').value = price;
+    document.getElementById('product-category').value = category;
+    document.getElementById('product-stock').value = stock;
+    document.getElementById('product-description').value = description;
 
-    // Seleccionar categoría
-    const select = document.querySelector('select[name="category"]');
-    if (category) {
-        select.value = category;
-    } else {
-        select.selectedIndex = 0;
-    }
-
-    // Título dinámico
-    const title = document.getElementById('modal-product-title');
-    title.textContent = id ? "Editar Producto" : "Nuevo Producto";
+    document.getElementById('modal-product-title').textContent =
+        id ? 'Editar Producto' : 'Nuevo Producto';
 
     document.getElementById('modal-product').showModal();
 }
@@ -43,37 +39,19 @@ function handleEditProduct(button) {
 }
 
 function handleDeleteProduct(button) {
-    const id = button.dataset.id;
-
-    document.getElementById('delete_product_id').value = id;
-
+    document.getElementById('delete_product_id').value = button.dataset.id;
     document.getElementById('modal-delete-product').showModal();
 }
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('create-product-btn')
+        ?.addEventListener('click', handleCreateProduct);
 
-    // Crear
-    const createBtn = document.getElementById("create-product-btn");
-    if (createBtn) {
-        createBtn.addEventListener("click", handleCreateProduct);
-    }
-
-    // Editar
-    const editButtons = document.querySelectorAll(".edit-product-btn");
-
-    editButtons.forEach(button => {
-        button.addEventListener("click", function () {
-            handleEditProduct(this);
-        });
+    document.querySelectorAll('.edit-product-btn').forEach(button => {
+        button.addEventListener('click', () => handleEditProduct(button));
     });
 
-    // Eliminar
-    const deleteButtons = document.querySelectorAll(".delete-product-btn");
-
-    deleteButtons.forEach(button => {
-        button.addEventListener("click", function () {
-            handleDeleteProduct(this);
-        });
+    document.querySelectorAll('.delete-product-btn').forEach(button => {
+        button.addEventListener('click', () => handleDeleteProduct(button));
     });
-
 });
